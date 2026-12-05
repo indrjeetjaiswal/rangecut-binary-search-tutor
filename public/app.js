@@ -1,11 +1,20 @@
 const ARR = [3, 8, 12, 17, 23, 31, 38, 42, 56];
+const CHECKPOINT_LABELS = {
+  sorted_input: "Sorted Order",
+  mid_formula: "Mid Calculation",
+  half_elimination: "Half-Range Discard",
+  boundary_updates: "low/high Updates",
+  termination_condition: "Termination"
+};
 
 let state = {
   turnsUsed: 0,
   hintsUsed: 0,
   clarificationUsed: false,
   completed: false,
-  history: []
+  history: [],
+  checkpoints: new Set(),
+  lastMisconception: null
 };
 
 const arrayStrip = document.getElementById("arrayStrip");
@@ -21,6 +30,27 @@ const solutionBtn = document.getElementById("solutionBtn");
 const resetBtn = document.getElementById("resetBtn");
 const turnMeter = document.getElementById("turnMeter");
 const hintMeter = document.getElementById("hintMeter");
+
+const auditBar = document.createElement("div");
+auditBar.className = "pointer-controls";
+auditBar.setAttribute("aria-live", "polite");
+document.querySelector(".problem-card")?.appendChild(auditBar);
+
+function renderAuditBar() {
+  const low = Number(lowInput.value);
+  const high = Number(highInput.value);
+  const validRange =
+    !Number.isNaN(low) && !Number.isNaN(high) && low >= 0 && high < ARR.length && low <= high;
+  const activeCount = validRange ? high - low + 1 : 0;
+  const eliminatedPct = Math.round(((ARR.length - activeCount) / ARR.length) * 100);
+  const doneList = Array.from(state.checkpoints).map((k) => CHECKPOINT_LABELS[k] || k);
+  const diagText = state.lastMisconception ? ` | Signal: ${state.lastMisconception}` : "";
+
+  auditBar.innerHTML = `
+    <span><strong>Active Window:</strong> ${activeCount}/${ARR.length} elements (${eliminatedPct}% cut)${escapeHtml(diagText)}</span>
+    <span><strong>Checkpoints Noted:</strong> ${doneList.length ? escapeHtml(doneList.join(", ")) : "None yet"}</span>
+  `;
+}
 
 function renderArrayStrip() {
   const low = Number(lowInput.value);
@@ -40,6 +70,7 @@ function renderArrayStrip() {
     cell.innerHTML = `<span class="idx">[${idx}]</span><span class="val">${val}</span>`;
     arrayStrip.appendChild(cell);
   });
+  renderAuditBar();
 }
 
 function addEntry(role, text, fallbackUsed = false) {
@@ -112,8 +143,13 @@ async function sendTurn(message, action = "submit") {
   state.hintsUsed = data.hintsUsed;
   state.clarificationUsed = data.clarificationUsed;
   state.completed = Boolean(data.completed);
+  state.lastMisconception = data.misconceptionTag || null;
+  if (Array.isArray(data.coveredCheckpoints)) {
+    data.coveredCheckpoints.forEach((cp) => state.checkpoints.add(cp));
+  }
   state.history.push({ role: "learner", text: message }, { role: "tutor", text: data.reply });
 
+  renderAuditBar();
   addEntry("tutor", data.reply, Boolean(data.fallbackUsed));
   updateMeters();
   renderSummary(data);
@@ -125,7 +161,9 @@ function startNewRun() {
     hintsUsed: 0,
     clarificationUsed: false,
     completed: false,
-    history: []
+    history: [],
+    checkpoints: new Set(),
+    lastMisconception: null
   };
   lowInput.value = 0;
   midInput.value = 4;
