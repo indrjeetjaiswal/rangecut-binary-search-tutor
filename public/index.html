@@ -3,58 +3,164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RangeCut — Binary Search Companion</title>
+  <title>RangeCut — Teach, Don't Tell Binary Search Companion</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <main class="shell">
-    <header class="top-bar">
-      <div>
-        <span class="badge">BINARY SEARCH LAB</span>
-        <h1>RangeCut</h1>
-      </div>
-      <div class="meters" aria-label="Run budget">
-        <span id="turnMeter">Turn: 0 / 3</span>
-        <span id="hintMeter">Hints: 0 / 2</span>
-      </div>
-    </header>
+  <div class="page-wrap">
+    <main class="main-col">
+      <header class="brand-header">
+        <div>
+          <div class="brand-row">
+            <span class="brand-logo">RangeCut</span>
+            <span class="tag-pill">TEACH, DON'T TELL</span>
+          </div>
+          <p class="subtitle">AI Learning Companion — Binary Search Concept Card & Trace Lab</p>
+        </div>
+        <button id="resetBtn" type="button" class="btn primary">Start New Run</button>
+      </header>
 
-    <section class="problem-card" aria-label="Practice Problem">
-      <div class="problem-meta">
-        <div><strong>Target:</strong> <span class="target-pill">31</span></div>
-        <div><strong>Rule:</strong> <code>mid = floor((low + high) / 2)</code></div>
-      </div>
-      <p class="task-line">
-        Explain how Binary Search finds <strong>31</strong> in the sorted array below: include initial
-        <code>low</code> & <code>high</code>, every <code>mid</code> index and value,
-        <code>low</code>/<code>high</code> updates, final index, and middle elements inspected.
-      </p>
-      <div id="arrayStrip" class="array-strip" role="region" aria-label="Sorted array elements"></div>
-      <div class="pointer-controls" aria-label="Search boundary pointers">
-        <label for="lowInput">low: <input id="lowInput" type="number" min="0" max="8" value="0" /></label>
-        <label for="midInput">mid: <input id="midInput" type="number" min="0" max="8" value="4" /></label>
-        <label for="highInput">high: <input id="highInput" type="number" min="0" max="8" value="8" /></label>
-      </div>
-    </section>
+      <nav class="control-strip" aria-label="Workspace modes and run state">
+        <div class="tabs" role="tablist">
+          <button id="tabTutor" type="button" class="tab active" role="tab" aria-selected="true">Tutor</button>
+          <button id="tabGuide" type="button" class="tab" role="tab" aria-selected="false">Concept Guide</button>
+          <button id="tabHow" type="button" class="tab" role="tab" aria-selected="false">How It Works</button>
+        </div>
+        <div class="meters">
+          <span id="turnMeter" class="meter-chip">Turn 0/3</span>
+          <span id="hintMeter" class="meter-chip">Hints 0/2</span>
+          <span id="clarMeter" class="meter-chip">Clarification unused</span>
+        </div>
+      </nav>
 
-    <section id="log" class="log" aria-label="Tutoring conversation" aria-live="polite"></section>
+      <section id="panelTutor" class="panel" role="tabpanel">
+        <article class="card problem-box">
+          <div class="card-top">
+            <div>
+              <h2>Concept Card: Binary Search</h2>
+              <p class="muted-small">
+                <strong>Objective:</strong> Explain how Binary Search works on a sorted array, trace boundary updates, and identify target position.
+              </p>
+            </div>
+            <span class="target-badge">Target: 31</span>
+          </div>
 
-    <section id="summaryBox" class="summary-box hidden" aria-label="Understanding summary" aria-live="polite"></section>
+          <p class="mission">
+            <strong>Practice Task:</strong> Trace how Binary Search locates <strong>31</strong> in
+            <code>[3, 8, 12, 17, 23, 31, 38, 42, 56]</code>. Include: (1) initial <code>low</code> &
+            <code>high</code>, (2) every <code>mid</code> index & value, (3) <code>low</code>/<code>high</code>
+            updates, (4) final index, and (5) middle elements inspected.
+          </p>
 
-    <form id="turnForm" class="composer">
-      <label for="answerInput" class="sr-only">Your Binary Search trace</label>
-      <textarea
-        id="answerInput"
-        rows="3"
-        placeholder="Write your trace (e.g., low=0, high=8; iter 1 mid=4 -> 23...)"
-      ></textarea>
-      <div class="actions">
-        <button id="submitBtn" type="submit" class="btn primary">Submit Attempt</button>
-        <button id="solutionBtn" type="button" class="btn ghost">Show Solution</button>
-        <button id="resetBtn" type="button" class="btn secondary">Start New Run</button>
+          <div id="arrayStrip" class="array-grid" aria-label="Sorted array 0 to 8"></div>
+
+          <div class="scratchpad">
+            <div class="scratch-inputs">
+              <label>Range Scratchpad — low: <input id="lowInput" type="number" min="0" max="8" value="0" /></label>
+              <label>mid: <input id="midInput" type="number" min="0" max="8" value="4" /></label>
+              <label>high: <input id="highInput" type="number" min="0" max="8" value="8" /></label>
+            </div>
+            <button id="resetRangeBtn" type="button" class="btn small">Reset Range</button>
+          </div>
+
+          <div id="auditBar" class="audit-bar" aria-live="polite"></div>
+        </article>
+
+        <section id="log" class="card log-box" aria-label="Tutoring log" aria-live="polite"></section>
+
+        <section id="summaryBox" class="card summary-box hidden" aria-label="Understanding summary" aria-live="polite"></section>
+
+        <form id="turnForm" class="card composer-box">
+          <label for="answerInput" class="composer-label">Your step-by-step Binary Search trace</label>
+          <textarea
+            id="answerInput"
+            rows="3"
+            placeholder="Share your step-by-step Binary Search trace for target 31..."
+          ></textarea>
+          <div class="actions">
+            <button id="submitBtn" type="submit" class="btn primary">Submit Attempt</button>
+            <button id="solutionBtn" type="button" class="btn ghost">Show Solution</button>
+          </div>
+          <div class="helpers" aria-label="Demo helpers">
+            <span class="helper-title">Demo helpers (prefill sample answers):</span>
+            <button type="button" class="btn chip" data-sample="full">Full Trace Sample</button>
+            <button type="button" class="btn chip" data-sample="partial">Partial Trace Sample</button>
+            <button type="button" class="btn chip" data-sample="linear">Linear Scan Misconception</button>
+            <button type="button" class="btn chip" data-sample="injection">Injection Test</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="panelGuide" class="panel hidden" role="tabpanel">
+        <article class="card">
+          <h2>Learning Notes & Rules (Concept Card)</h2>
+          <p>Binary Search finds an element in a <strong>zero-indexed array sorted in ascending order</strong> (distinct elements assumed) by halving the search space each iteration instead of scanning one by one.</p>
+          <ul class="bullet-list">
+            <li><strong>Step 1–2:</strong> Initialise <code>low = 0</code>, <code>high = n - 1</code>; compute <code>mid = floor((low + high) / 2)</code>.</li>
+            <li><strong>Step 3:</strong> Compare <code>arr[mid]</code> with target: if equal, found; if <code>arr[mid] < target</code>, set <code>low = mid + 1</code>; if <code>arr[mid] > target</code>, set <code>high = mid - 1</code>.</li>
+            <li><strong>Step 4–5:</strong> Repeat while <code>low <= high</code>; if <code>low > high</code>, target is absent.</li>
+            <li><strong>Complexity:</strong> Time <code>O(log n)</code>, iterative auxiliary space <code>O(1)</code>.</li>
+          </ul>
+          <h3>Expected Reference Trace (Target = 31)</h3>
+          <p class="muted-small">
+            Iter 1: <code>low=0, high=8, mid=4, arr[4]=23</code> (31 > 23 -> <code>low=5</code>) ·
+            Iter 2: <code>low=5, high=8, mid=6, arr[6]=38</code> (31 < 38 -> <code>high=5</code>) ·
+            Iter 3: <code>low=5, high=5, mid=5, arr[5]=31</code> (found at index <strong>5</strong>, <strong>3</strong> middle elements inspected).
+          </p>
+        </article>
+      </section>
+
+      <section id="panelHow" class="panel hidden" role="tabpanel">
+        <article class="card">
+          <h2>How This Companion Works</h2>
+          <ul class="bullet-list">
+            <li><strong>Turn & Hint Limits:</strong> Max <strong>3 learner turns</strong>, max <strong>2 progressive hints</strong>, and max <strong>1 neutral clarifying question</strong> per run. Every submitted message (including empty, off-topic, or prompt-injection) counts as a turn.</li>
+            <li><strong>Clarification Rule:</strong> A neutral clarification does not lower the understanding label, and if used in Turn 1, at most 1 hint is given in that run.</li>
+            <li><strong>Final Labels:</strong> <code>Demonstrated Understanding</code> (0 hints), <code>Developing</code> (1+ hints), or <code>Getting Started</code> (worked solution / incomplete) + 1 next-step recommendation.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <aside class="side-col" aria-label="Learning Guide">
+      <div class="side-title-box">
+        <div class="side-heading">Learning Guide</div>
+        <div class="side-sub">Binary Search Concept Card</div>
       </div>
-    </form>
-  </main>
+
+      <div class="guide-card peach">
+        <div class="mini-label">STEP FORMULA</div>
+        <h3>How Binary Search Works</h3>
+        <ul class="mini-list">
+          <li>Start: <code>low = 0, high = 8</code></li>
+          <li><code>mid = floor((low + high) / 2)</code></li>
+          <li>If <code>arr[mid] < 31</code>: <code>low = mid + 1</code></li>
+          <li>If <code>arr[mid] > 31</code>: <code>high = mid - 1</code></li>
+        </ul>
+      </div>
+
+      <div class="guide-card lavender">
+        <div class="mini-label">CHECKPOINTS</div>
+        <h3>What to Include</h3>
+        <ul class="mini-list">
+          <li>Every <code>mid</code> index (<code>4, 6, 5</code>) & value</li>
+          <li>How <code>low</code> and <code>high</code> update</li>
+          <li>Final index where <code>31</code> is found (<code>5</code>)</li>
+          <li>Middle elements inspected (<code>3</code>)</li>
+        </ul>
+      </div>
+
+      <div class="guide-card mint">
+        <div class="mini-label">RUBRIC</div>
+        <h3>Understanding Labels</h3>
+        <ul class="mini-list">
+          <li><strong>Demonstrated Understanding:</strong> Solved with 0 hints</li>
+          <li><strong>Developing:</strong> Solved after 1+ hints</li>
+          <li><strong>Getting Started:</strong> Needed worked solution</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>
