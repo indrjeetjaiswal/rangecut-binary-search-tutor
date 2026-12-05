@@ -30,16 +30,16 @@
         <code>low</code>/<code>high</code> updates, final index, and middle elements inspected.
       </p>
       <div id="arrayStrip" class="array-strip" role="region" aria-label="Sorted array elements"></div>
-      <div class="pointer-controls">
-        <label>low: <input id="lowInput" type="number" min="0" max="8" value="0" /></label>
-        <label>mid: <input id="midInput" type="number" min="0" max="8" value="4" /></label>
-        <label>high: <input id="highInput" type="number" min="0" max="8" value="8" /></label>
+      <div class="pointer-controls" aria-label="Search boundary pointers">
+        <label for="lowInput">low: <input id="lowInput" type="number" min="0" max="8" value="0" /></label>
+        <label for="midInput">mid: <input id="midInput" type="number" min="0" max="8" value="4" /></label>
+        <label for="highInput">high: <input id="highInput" type="number" min="0" max="8" value="8" /></label>
       </div>
     </section>
 
-    <section id="log" class="log" aria-live="polite"></section>
+    <section id="log" class="log" aria-label="Tutoring conversation" aria-live="polite"></section>
 
-    <section id="summaryBox" class="summary-box hidden"></section>
+    <section id="summaryBox" class="summary-box hidden" aria-label="Understanding summary" aria-live="polite"></section>
 
     <form id="turnForm" class="composer">
       <label for="answerInput" class="sr-only">Your Binary Search trace</label>
