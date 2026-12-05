@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RangeCut — Binary Search Companion</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="top-bar">
+      <div>
+        <span class="badge">BINARY SEARCH LAB</span>
+        <h1>RangeCut</h1>
+      </div>
+      <div class="meters" aria-label="Run budget">
+        <span id="turnMeter">Turn: 0 / 3</span>
+        <span id="hintMeter">Hints: 0 / 2</span>
+      </div>
+    </header>
+
+    <section class="problem-card" aria-label="Practice Problem">
+      <div class="problem-meta">
+        <div><strong>Target:</strong> <span class="target-pill">31</span></div>
+        <div><strong>Rule:</strong> <code>mid = floor((low + high) / 2)</code></div>
+      </div>
+      <p class="task-line">
+        Explain how Binary Search finds <strong>31</strong> in the sorted array below: include initial
+        <code>low</code> & <code>high</code>, every <code>mid</code> index and value,
+        <code>low</code>/<code>high</code> updates, final index, and middle elements inspected.
+      </p>
+      <div id="arrayStrip" class="array-strip" role="region" aria-label="Sorted array elements"></div>
+      <div class="pointer-controls">
+        <label>low: <input id="lowInput" type="number" min="0" max="8" value="0" /></label>
+        <label>mid: <input id="midInput" type="number" min="0" max="8" value="4" /></label>
+        <label>high: <input id="highInput" type="number" min="0" max="8" value="8" /></label>
+      </div>
+    </section>
+
+    <section id="log" class="log" aria-live="polite"></section>
+
+    <section id="summaryBox" class="summary-box hidden"></section>
+
+    <form id="turnForm" class="composer">
+      <label for="answerInput" class="sr-only">Your Binary Search trace</label>
+      <textarea
+        id="answerInput"
+        rows="3"
+        placeholder="Write your trace (e.g., low=0, high=8; iter 1 mid=4 -> 23...)"
+      ></textarea>
+      <div class="actions">
+        <button id="submitBtn" type="submit" class="btn primary">Submit Attempt</button>
+        <button id="solutionBtn" type="button" class="btn ghost">Show Solution</button>
+        <button id="resetBtn" type="button" class="btn secondary">Start New Run</button>
+      </div>
+    </form>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

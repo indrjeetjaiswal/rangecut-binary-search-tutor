@@ -1,0 +1,12 @@
+{
+  "name": "rangecut-binary-search-tutor",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "NODE_ENV=test node --test tests/flow.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

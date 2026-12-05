@@ -1,0 +1,159 @@
+const ARR = [3, 8, 12, 17, 23, 31, 38, 42, 56];
+
+let state = {
+  turnsUsed: 0,
+  hintsUsed: 0,
+  clarificationUsed: false,
+  completed: false,
+  history: []
+};
+
+const arrayStrip = document.getElementById("arrayStrip");
+const lowInput = document.getElementById("lowInput");
+const midInput = document.getElementById("midInput");
+const highInput = document.getElementById("highInput");
+const logEl = document.getElementById("log");
+const summaryBox = document.getElementById("summaryBox");
+const turnForm = document.getElementById("turnForm");
+const answerInput = document.getElementById("answerInput");
+const submitBtn = document.getElementById("submitBtn");
+const solutionBtn = document.getElementById("solutionBtn");
+const resetBtn = document.getElementById("resetBtn");
+const turnMeter = document.getElementById("turnMeter");
+const hintMeter = document.getElementById("hintMeter");
+
+function renderArrayStrip() {
+  const low = Number(lowInput.value);
+  const mid = Number(midInput.value);
+  const high = Number(highInput.value);
+
+  arrayStrip.innerHTML = "";
+  ARR.forEach((val, idx) => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    if (!Number.isNaN(low) && !Number.isNaN(high) && idx >= low && idx <= high) {
+      cell.classList.add("in-range");
+    }
+    if (!Number.isNaN(mid) && idx === mid) {
+      cell.classList.add("is-mid");
+    }
+    cell.innerHTML = `<span class="idx">[${idx}]</span><span class="val">${val}</span>`;
+    arrayStrip.appendChild(cell);
+  });
+}
+
+function addEntry(role, text, fallbackUsed = false) {
+  const div = document.createElement("div");
+  div.className = `entry ${role}`;
+  const tag = fallbackUsed ? " (Rule-based fallback - AI unavailable)" : "";
+  div.innerHTML = `
+    <div class="entry-role">${role === "learner" ? "Your Attempt" : "RangeCut"}${tag}</div>
+    <div>${escapeHtml(text)}</div>
+  `;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&")
+    .replaceAll("<", "<")
+    .replaceAll(">", ">");
+}
+
+function updateMeters() {
+  turnMeter.textContent = `Turn: ${state.turnsUsed} / 3`;
+  hintMeter.textContent = `Hints: ${state.hintsUsed} / 2`;
+  const locked = state.completed || state.turnsUsed >= 3;
+  submitBtn.disabled = locked;
+  solutionBtn.disabled = locked;
+  answerInput.disabled = locked;
+}
+
+function renderSummary(data) {
+  if (!data.completed || !data.understandingLabel) return;
+  summaryBox.classList.remove("hidden");
+  summaryBox.innerHTML = `
+    <h3>Run Summary: ${escapeHtml(data.understandingLabel)}</h3>
+    <p><strong>Why this label:</strong> ${escapeHtml(data.summaryReason || "")}</p>
+    <p><strong>Recommended next step:</strong> ${escapeHtml(data.nextStep || "")}</p>
+    ${data.fallbackUsed ? `<span class="fallback-note">Fallback mode active (AI provider unreachable or unconfigured)</span>` : ""}
+  `;
+}
+
+async function sendTurn(message, action = "submit") {
+  if (state.completed || state.turnsUsed >= 3) return;
+  if (action === "submit") {
+    addEntry("learner", message || "(empty submission)");
+  } else {
+    addEntry("learner", "Requested solution.");
+  }
+
+  const resp = await fetch("/api/turn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      action,
+      turnsUsed: state.turnsUsed,
+      hintsUsed: state.hintsUsed,
+      clarificationUsed: state.clarificationUsed,
+      history: state.history
+    })
+  });
+
+  const data = await resp.json();
+  if (!resp.ok) {
+    addEntry("tutor", data.error || "Unable to process turn.");
+    return;
+  }
+
+  state.turnsUsed = data.turnUsed;
+  state.hintsUsed = data.hintsUsed;
+  state.clarificationUsed = data.clarificationUsed;
+  state.completed = Boolean(data.completed);
+  state.history.push({ role: "learner", text: message }, { role: "tutor", text: data.reply });
+
+  addEntry("tutor", data.reply, Boolean(data.fallbackUsed));
+  updateMeters();
+  renderSummary(data);
+}
+
+function startNewRun() {
+  state = {
+    turnsUsed: 0,
+    hintsUsed: 0,
+    clarificationUsed: false,
+    completed: false,
+    history: []
+  };
+  lowInput.value = 0;
+  midInput.value = 4;
+  highInput.value = 8;
+  logEl.innerHTML = "";
+  summaryBox.classList.add("hidden");
+  summaryBox.innerHTML = "";
+  answerInput.value = "";
+  updateMeters();
+  renderArrayStrip();
+  addEntry(
+    "tutor",
+    "Trace how Binary Search finds 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56]. You have up to 3 turns."
+  );
+}
+
+turnForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = answerInput.value;
+  answerInput.value = "";
+  await sendTurn(text, "submit");
+});
+
+solutionBtn.addEventListener("click", async () => {
+  await sendTurn("Show me the answer", "show_solution");
+});
+
+resetBtn.addEventListener("click", startNewRun);
+[lowInput, midInput, highInput].forEach((el) => el.addEventListener("input", renderArrayStrip));
+
+startNewRun();
